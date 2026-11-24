@@ -34,11 +34,13 @@ export type FDSVisualizationModeItem = Record<string, unknown>;
  * only when the data set lets its items be selected.
  *
  * An item is identified by the value at `itemsKey`, which is what
- * `selectedValues` holds. `toggleItem()` selects an item that is not selected
- * and clears one that is; with `type` set to `single`, selecting one clears
- * the rest. The data set then calls `update()` with the new selection, so a
- * visualization mode draws what `selectedValues` says rather than what it
- * expects the toggle to have done.
+ * `selectedValues` holds, and `toggleItem()` takes any item with one, even a
+ * page the visualization mode loaded by itself that is not in `items`.
+ * `toggleItem()` selects an item that is not selected and clears one that is;
+ * with `type` set to `single`, selecting one clears the rest. The data set
+ * then calls `update()` with the new selection, so a visualization mode draws
+ * what `selectedValues` says rather than what it expects the toggle to have
+ * done.
  */
 export interface FDSVisualizationModeSelection {
 	readonly itemsKey: string;
@@ -60,20 +62,47 @@ export interface FDSVisualizationModeSelection {
 export type FDSVisualizationModeSchema = Readonly<Record<string, string>>;
 
 /**
+ * One page of items, as `loadPage()` resolves it.
+ *
+ * `items` are the page's items, which the data set has not kept: what to do
+ * with them is up to the visualization mode. `page` is the number the data
+ * set loaded, `lastPage` is the number of the last one, and `total` counts
+ * every item the search and filters match, loaded or not.
+ */
+export interface FDSVisualizationModePage {
+	readonly items: ReadonlyArray<FDSVisualizationModeItem>;
+	readonly lastPage: number;
+	readonly page: number;
+	readonly total: number;
+}
+
+/**
  * What the data set hands a visualization mode, when creating it and again on
  * every `update()`.
  *
  * `items` is the page the data set is showing, already searched, filtered and
- * sorted. `loadData()` asks the data set to fetch that page again, which a
+ * sorted, and `total` counts every item the search and filters match, shown
+ * or not. `loadData()` asks the data set to fetch that page again, which a
  * visualization mode that changed an item through the REST API calls to show
  * the result. It resolves once the data is back, by which time the instance
  * that called it has been destroyed and a new one created.
+ *
+ * `loadPage()` fetches a page, numbered from 1, with the search, filters and
+ * sorts the data set has now and its page size, and changes nothing in the
+ * data set: the items it resolves with are the visualization mode's to keep,
+ * append, replace or drop. A visualization mode that shows more than one page
+ * hides the data set's pagination with the `showPagination` setting of its
+ * view. A search, filter or sort change reloads the data set and creates a new
+ * instance, so pages kept on the old one start over. It rejects when the
+ * request fails.
  */
 export interface FDSVisualizationModeArgs {
 	readonly items: ReadonlyArray<FDSVisualizationModeItem>;
 	loadData: () => Promise<void>;
+	loadPage: (page: number) => Promise<FDSVisualizationModePage>;
 	readonly schema?: FDSVisualizationModeSchema;
 	readonly selection?: FDSVisualizationModeSelection;
+	readonly total: number;
 }
 
 /**
