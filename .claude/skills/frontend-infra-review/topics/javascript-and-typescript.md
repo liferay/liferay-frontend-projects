@@ -18,6 +18,7 @@
 - **Adding to `@liferay/js-api`** — new public types for client extensions belong there, not in ad hoc `.d.ts` copies inside a client extension. Ask whether the portal implementation imports the type from `@liferay/js-api` (single source of truth, as FDS does) and whether the js-api release and the portal version bump are coordinated.
 - **Deprecations are explicit** — removal or replacement of a public JS function needs a `@deprecated As of <Codename> (<version>), replaced by …` notice and a working shim. Removals of long-deprecated globals affect customers' JSP overrides and themes. Ask for an LPD ticket and release note.
 - **Cross-module imports via entry points only** — deep imports such as `other-module/src/...` fail lint and break at runtime because they are not linked. Ask the author to export the symbol from the other module's `main` or a submodule.
+- **Consumers cast or re-declare a shared component's types** — `as unknown as`, a local copy of a callback signature, or a dynamic `import('...')` type in a consumer means the exported types do not fit the use. Ask for the component to export types that fit (generic over the varying part if needed) and for consumers to import them with a static `import type`.
 
 ## Pitfalls and side effects
 

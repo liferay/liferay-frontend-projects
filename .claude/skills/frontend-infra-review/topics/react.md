@@ -17,6 +17,7 @@
 - **`__unsafe__` use is justified** — acceptable only from JSP inline scripts or to reach an atom owned by another bundle by key (the FDS pattern). It drops type checks for readers *and* weakens guarantees for all other writers. Ask for an importable atom instead when possible.
 - **Index-as-`key` on reorderable or filterable lists** — not linted (`react/no-array-index-key` is not enabled). It causes wrong reconciliation, so input values, focus and component state stick to the wrong row after a reorder or filter. Ask for a stable identity key.
 - **Props from `<react:component>` are serializable and stable** — they go through `JSONSerializer.serializeDeep` (`ReactRendererUtil.java`). Functions cannot travel through props; `<react:component>` has no `propsTransformer` attribute, so either build them inside the component or use a Java `ComponentDescriptor` (`portal-template-react-renderer-api/.../ComponentDescriptor.java:40`) or a `<clay:*>` tag, which do accept `propsTransformer`. Renaming a prop breaks every JSP or template that passes it, including customers' JSP overrides.
+- **Component called as a function** — `() => Foo(props)` or `contentComponent: () => Foo({...})` runs `Foo`'s hooks inside the caller and gives it no identity of its own, so its state resets and hook order can break when the caller re-renders. Ask for an element (`<Foo {...props} />`) or the component reference.
 
 ## Pitfalls and side effects
 
