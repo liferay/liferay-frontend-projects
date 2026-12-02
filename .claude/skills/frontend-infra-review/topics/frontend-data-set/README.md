@@ -61,7 +61,7 @@ Load the README and `review-checklist.md` for every FDS change. Then load each a
 
 ## Open flags and gaps
 
-Every `REVIEW-FLAG` stays next to the claim it questions. The open ones in this folder:
+`uncertain` and `policy` flags sit under each aspect file's *Unconfirmed* heading. `gap` and `outdated` flags sit in the matching file under [`../reference/frontend-data-set/`](../reference/frontend-data-set/). The open gaps in this folder:
 
 - [`data-set-kinds.md`](data-set-kinds.md): no ticket yet for the `SystemFDSSerializer.isAvailable()` discrepancy.
 - [`props-transformers.md`](props-transformers.md): no Playwright spec covers the custom view component (`CarouselView`) or a click on the empty sample's creation menu item.
