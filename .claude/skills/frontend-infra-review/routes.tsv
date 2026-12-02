@@ -1,0 +1,27 @@
+# topic	path-regex	changed-line-regex
+topics/build-process.md	(^|/)package\.json$|node-scripts|(^|/)tsconfig\.json$|npmscripts\.config|npm-bundler\.config|\.babelrc	build:theme|build:custom
+topics/dev-environment-and-debugging.md	portal-developer\.properties	NODE_ENV|javascript\.fast\.load|minifier\.enabled|js\.loader
+topics/module-imports-and-exports.md	-	from '@liferay/[a-z-]+-web|from 'frontend-js-|Liferay\.Loader|"exports"|JSImportMapsContributor|\} from [a-z-]+-web
+topics/npm-packages-and-dependencies.md	(^|/)package\.json$|yarn\.lock$	-
+topics/linting-and-formatting.md	\.eslintrc|\.prettierrc|stylelint|eslint-plugin	eslint-disable|@ts-ignore|@ts-expect-error
+topics/resource-loading.md	top_head|bottom\.jsp	(header|footer)-portlet-(css|javascript)|liferay-util:html-(top|bottom)|ScriptData|combo|TopHead
+topics/layout-rendering-and-spa.md	frontend-js-spa-web|/templates/.*\.ftl$|portal_normal	data-senna|Liferay\.SPA|startNavigate|endNavigate|beforeNavigate|destroyPortlet
+topics/urls.md	-	PortletURL|create(Render|Action|Resource)URL|getPath(Context|Main)|p_auth|getPortalURL|friendlyURL|addParams|new URL\(
+topics/jsp-javascript-integration.md	-	<aui:script|<script|<portlet:namespace|[Nn]once
+topics/component-registry.md	-	Liferay\.component|destroyComponent|liferay-frontend:component
+topics/react-rendering.md	-	<react:component|frontend-js-react-web|ComponentDescriptor
+topics/react.md	\.(tsx|jsx)$	from 'react'|use(Effect|State|Context|Ref|Callback|Memo)\(
+topics/drag-and-drop.md	-	react-dnd|useDrag|useDrop|draggable|onDrag|dragstart
+topics/javascript-and-typescript.md	\.tsx?$|tsconfig	-
+topics/global-event-bus.md	-	Liferay\.(on|fire|detach|once)\(
+topics/session.md	-	Liferay\.Session|localStorage|sessionStorage|[Ss]essionValue|liferay-storage
+topics/requests.md	-	fetch\(|FormData|/o/headless-|x-csrf-token
+topics/runtime-utilities.md	-	Liferay\.Browser|debounce|throttle|Liferay\.Util\.|from 'frontend-js-web'
+topics/rich-text-editors.md	frontend-editor	liferay-editor:editor|EditorConfigContributor|CKEDITOR|[Cc][Kk][Ee]ditor|AlloyEditor
+topics/clay-in-dxp.md	frontend-js-clay-web	@clayui/|spritemap|<clay:
+topics/css-custom-properties.md	frontend-token-definition\.json	var\(--|^[+-]\s+--[a-z-]+:
+topics/theme-bleeding.md	frontend-theme|_custom\.scss|_clay_variables	cadmin|control-menu
+topics/css-authoring.md	\.s?css$	-
+topics/taglibs.md	frontend-taglib|util-taglib|\.tld$	<(aui|clay|liferay-ui|liferay-frontend|liferay-util|frontend-data-set):
+topics/testing.md	__tests__|\.test\.[jt]sx?$|jest\.config|modules/test/playwright	-
+topics/frontend-data-set/	modules/apps/frontend-data-set/	<frontend-data-set:|FrontendDataSet|SystemFDSEntry|FDSConnection|L_DATA_SET|@liferay/js-api/data-set|fdsName|propsTransformer
