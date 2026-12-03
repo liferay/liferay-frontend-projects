@@ -81,7 +81,9 @@ export type {
 	FDSVisualizationModeArgs,
 	FDSVisualizationModeInstance,
 	FDSVisualizationModeItem,
+	FDSVisualizationModeItemAction,
 	FDSVisualizationModePage,
 	FDSVisualizationModeSchema,
 	FDSVisualizationModeSelection,
+	FDSVisualizationModeUpdateItemOptions,
 } from './visualization-mode';
