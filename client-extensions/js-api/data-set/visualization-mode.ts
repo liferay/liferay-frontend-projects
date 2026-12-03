@@ -77,6 +77,24 @@ export interface FDSVisualizationModePage {
 }
 
 /**
+ * An action the data set offers for one item, such as the ones of the item's
+ * actions menu in the table and the cards, already resolved for that item.
+ *
+ * The data set decides which actions an item has, hiding the ones the user may
+ * not run, and how to run them: a link, a modal, a side panel, a request and
+ * so on. The visualization mode only shows `label` and `icon` with the
+ * controls it prefers, and calls `execute()` when the user picks the action.
+ * Groups and separators of the data set's menu are not part of the contract,
+ * so the actions come as one flat list, in the order of the menu.
+ */
+export interface FDSVisualizationModeItemAction {
+	readonly disabled: boolean;
+	execute: () => void;
+	readonly icon?: string;
+	readonly label: string;
+}
+
+/**
  * What the data set hands a visualization mode, when creating it and again on
  * every `update()`.
  *
@@ -86,6 +104,22 @@ export interface FDSVisualizationModePage {
  * visualization mode that changed an item through the REST API calls to show
  * the result. It resolves once the data is back, by which time the instance
  * that called it has been destroyed and a new one created.
+ *
+ * `canUpdateItem()` tells whether the current user may change an item, which
+ * a visualization mode that lets the user move or edit items asks before it
+ * offers to. `updateItem()` changes an item with the update action the REST
+ * endpoint gives it, the same request the data set makes to save an inline
+ * edit, and `patch` holds only the fields to change, named as the endpoint
+ * names them. The data set replaces the item in `items` and calls `update()`,
+ * so the instance stays, and `updateItem()` resolves with the item as the
+ * endpoint returns it; an item that is not in `items`, such as one of a page
+ * loaded with `loadPage()`, is the visualization mode's to replace. It
+ * rejects when the item cannot be updated or the request fails, after the data
+ * set has told the user, and it changes nothing, so a visualization mode that
+ * showed the change before calling it draws what it had again.
+ *
+ * `getItemActions()` lists what the user can do with an item besides changing
+ * it, as the actions menu of the table and the cards does.
  *
  * `loadPage()` fetches a page, numbered from 1, with the search, filters and
  * sorts the data set has now and its page size, and changes nothing in the
@@ -97,12 +131,20 @@ export interface FDSVisualizationModePage {
  * request fails.
  */
 export interface FDSVisualizationModeArgs {
+	canUpdateItem: (item: FDSVisualizationModeItem) => boolean;
+	getItemActions: (
+		item: FDSVisualizationModeItem
+	) => ReadonlyArray<FDSVisualizationModeItemAction>;
 	readonly items: ReadonlyArray<FDSVisualizationModeItem>;
 	loadData: () => Promise<void>;
 	loadPage: (page: number) => Promise<FDSVisualizationModePage>;
 	readonly schema?: FDSVisualizationModeSchema;
 	readonly selection?: FDSVisualizationModeSelection;
 	readonly total: number;
+	updateItem: (
+		item: FDSVisualizationModeItem,
+		patch: Readonly<Record<string, unknown>>
+	) => Promise<FDSVisualizationModeItem>;
 }
 
 /**

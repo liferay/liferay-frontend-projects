@@ -39,7 +39,7 @@ point, covering four groups:
     items of a data set its own way, the `FDSVisualizationModeInstance` it
     returns, whose `update()` draws them, and the `FDSVisualizationModeArgs`
     the data set hands it, with its `FDSVisualizationModeSchema` field mapping
-    and `FDSVisualizationModeSelection`.
+    `FDSVisualizationModeSelection` and `FDSVisualizationModeItemAction`.
 
 ```ts
 import type {
