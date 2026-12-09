@@ -34,11 +34,13 @@ export type FDSVisualizationModeItem = Record<string, unknown>;
  * only when the data set lets its items be selected.
  *
  * An item is identified by the value at `itemsKey`, which is what
- * `selectedValues` holds. `toggleItem()` selects an item that is not selected
- * and clears one that is; with `type` set to `single`, selecting one clears
- * the rest. The data set then calls `update()` with the new selection, so a
- * visualization mode draws what `selectedValues` says rather than what it
- * expects the toggle to have done.
+ * `selectedValues` holds, and `toggleItem()` takes any item with one, even a
+ * page the visualization mode loaded by itself that is not in `items`.
+ * `toggleItem()` selects an item that is not selected and clears one that is;
+ * with `type` set to `single`, selecting one clears the rest. The data set
+ * then calls `update()` with the new selection, so a visualization mode draws
+ * what `selectedValues` says rather than what it expects the toggle to have
+ * done.
  */
 export interface FDSVisualizationModeSelection {
 	readonly itemsKey: string;
@@ -60,20 +62,124 @@ export interface FDSVisualizationModeSelection {
 export type FDSVisualizationModeSchema = Readonly<Record<string, string>>;
 
 /**
+ * One page of items, as `loadPage()` resolves it.
+ *
+ * `items` are the page's items, which the data set has not kept: what to do
+ * with them is up to the visualization mode. `page` is the number the data
+ * set loaded, `lastPage` is the number of the last one, and `total` counts
+ * every item the search and filters match, loaded or not.
+ */
+export interface FDSVisualizationModePage {
+	readonly items: ReadonlyArray<FDSVisualizationModeItem>;
+	readonly lastPage: number;
+	readonly page: number;
+	readonly total: number;
+}
+
+/**
+ * What a visualization mode may ask of `loadPage()` besides the page number.
+ *
+ * `pageSize` is how many items it wants on a page, a positive integer, instead
+ * of the data set's own page size. It is a request: the endpoint may cap it.
+ */
+export interface FDSVisualizationModeLoadPageOptions {
+	readonly pageSize?: number;
+}
+
+/**
+ * An action the data set offers for one item, such as the ones of the item's
+ * actions menu in the table and the cards, already resolved for that item.
+ *
+ * The data set decides which actions an item has, hiding the ones the user may
+ * not run, and how to run them: a link, a modal, a side panel, a request and
+ * so on. The visualization mode only shows `label` and `icon` with the
+ * controls it prefers, and calls `execute()` when the user picks the action.
+ * Groups and separators of the data set's menu are not part of the contract,
+ * so the actions come as one flat list, in the order of the menu.
+ */
+export interface FDSVisualizationModeItemAction {
+	readonly disabled: boolean;
+	execute: () => void;
+	readonly icon?: string;
+	readonly label: string;
+}
+
+/**
  * What the data set hands a visualization mode, when creating it and again on
  * every `update()`.
  *
- * `items` is the page the data set is showing, already searched, filtered and
- * sorted. `loadData()` asks the data set to fetch that page again, which a
- * visualization mode that changed an item through the REST API calls to show
- * the result. It resolves once the data is back, by which time the instance
- * that called it has been destroyed and a new one created.
+ * Everything goes through the data set, so what the mode shows stays in step
+ * with the data set's own search, filters, sorts and toolbar.
  */
 export interface FDSVisualizationModeArgs {
+	/**
+	 * Whether the current user may change the item.
+	 */
+	canUpdateItem: (item: FDSVisualizationModeItem) => boolean;
+
+	/**
+	 * What the user can do with the item besides changing it, as the actions
+	 * menu of the table and the cards lists it.
+	 */
+	getItemActions: (
+		item: FDSVisualizationModeItem
+	) => ReadonlyArray<FDSVisualizationModeItemAction>;
+
+	/**
+	 * The page the data set is showing, already searched, filtered and sorted.
+	 */
 	readonly items: ReadonlyArray<FDSVisualizationModeItem>;
+
+	/**
+	 * Asks the data set to fetch its page again, for a mode that changed an
+	 * item through the REST API. It resolves once the data is back, by which
+	 * time this instance has been destroyed and a new one created.
+	 */
 	loadData: () => Promise<void>;
+
+	/**
+	 * Fetches page `page`, numbered from 1, with the data set's current
+	 * search, filters and sorts, and with its page size unless
+	 * `options.pageSize` asks for another. It changes nothing in the data set:
+	 * the items are the mode's to keep, append, replace or drop. It rejects
+	 * when the request fails or when `options.pageSize` is not a positive
+	 * integer.
+	 *
+	 * A mode that shows more than one page hides the data set's pagination
+	 * with the `showPagination` setting of its view. Pages of a size of its
+	 * own count by that size, so do not match them to `items` by number.
+	 */
+	loadPage: (
+		page: number,
+		options?: FDSVisualizationModeLoadPageOptions
+	) => Promise<FDSVisualizationModePage>;
+
 	readonly schema?: FDSVisualizationModeSchema;
 	readonly selection?: FDSVisualizationModeSelection;
+
+	/**
+	 * Every item the search and filters match, shown or not.
+	 */
+	readonly total: number;
+
+	/**
+	 * Changes the item with the update action its REST endpoint gives it, the
+	 * same request the data set makes to save an inline edit. `patch` holds
+	 * only the fields to change, named as the endpoint names them.
+	 *
+	 * It resolves with the item as the endpoint returns it. An item in `items`
+	 * is replaced by the data set, which calls `update()`; any other, such as
+	 * one of a page from `loadPage()`, is the mode's to replace. It rejects,
+	 * changing nothing, when the item cannot be updated or the request fails.
+	 *
+	 * The data set reports the outcome itself, with a success toast or an error
+	 * toast, as it does for an inline edit. A mode that handles a rejection
+	 * should not show a message of its own for the same failure.
+	 */
+	updateItem: (
+		item: FDSVisualizationModeItem,
+		patch: Readonly<Record<string, unknown>>
+	) => Promise<FDSVisualizationModeItem>;
 }
 
 /**
