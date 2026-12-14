@@ -129,6 +129,7 @@ export interface FDSVisualizationModeUpdateItemOptions {
 	readonly silent?: boolean;
 }
 
+/* eslint-disable lines-around-comment */
 /**
  * What the data set hands a visualization mode, when creating it and again on
  * every `update()`.
@@ -241,6 +242,8 @@ export interface FDSVisualizationModeArgs {
 		options?: FDSVisualizationModeUpdateItemOptions
 	) => Promise<FDSVisualizationModeItem>;
 }
+
+/* eslint-enable lines-around-comment */
 
 /**
  * One visualization mode drawn into one container, as its factory returns it.
