@@ -35,7 +35,7 @@
 		"format:check": "prettier --check .",
 		"lint": "eslint .",
 		"lint:fix": "eslint --fix .",
-		"postversion": "git push upstream --follow-tags && npm publish",
+		"postversion": "git rev-parse -q --verify refs/tags/js-api/v$npm_package_version || (git add package.json package-lock.json CHANGELOG.md && git commit -m \"chore: prepare @liferay/js-api v$npm_package_version release\" && git tag js-api/v$npm_package_version) && git push upstream --follow-tags && npm publish",
 		"prepublishOnly": "npm run build",
 		"preversion": "npm run ci",
 		"version": "npm run changelog -- --version=$npm_package_version && git add CHANGELOG.md"
