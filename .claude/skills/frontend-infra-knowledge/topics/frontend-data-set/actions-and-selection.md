@@ -10,10 +10,10 @@
 
 Each item can have a dropdown of actions. They come from:
 
-- Java action components;
-- an action provider (classic display);
-- the action objects of custom data sets;
-- or a props transformer.
+-   Java action components;
+-   an action provider (classic display);
+-   the action objects of custom data sets;
+-   or a props transformer.
 
 An action's **target** says what a click does: open a link, call an endpoint (headless or async), start inline editing, open a modal or side panel, and so on.
 
@@ -33,8 +33,8 @@ Bulk actions act on the selected items. Their visibility can depend on the selec
 
 On click, the handler receives a description of the selection:
 
-- the selected items and their keys;
-- or, when **select all** is active, no item list but the active filters and the search query instead. The endpoint must apply them to the whole result set.
+-   the selected items and their keys;
+-   or, when **select all** is active, no item list but the active filters and the search query instead. The endpoint must apply them to the whole result set.
 
 ### Creation menu
 
@@ -46,14 +46,14 @@ Selection can be single or multiple. Items are identified by a configurable key,
 
 ## Pitfalls and side effects
 
-- **Select all carries a query.** Under select all, the bulk payload describes a query, not a list. Backends and handlers must treat it that way, including filters owned by an external app.
-- **Bugs hide behind navigation.** Selection bugs often show up only after paging, filtering or switching views.
-- **Action ids.** Actions and creation menu items are proxied in imported copies, so their ids must stay stable ([`importing.md`](importing.md)).
+-   **Select all carries a query.** Under select all, the bulk payload describes a query, not a list. Backends and handlers must treat it that way, including filters owned by an external app.
+-   **Bugs hide behind navigation.** Selection bugs often show up only after paging, filtering or switching views.
+-   **Action ids.** Actions and creation menu items are proxied in imported copies, so their ids must stay stable ([`importing.md`](importing.md)).
 
 ## Review tips
 
-- **Selection** in every mode, and in every view that supports it.
-- **Bulk payloads** are a contract ([`props-transformers.md`](props-transformers.md)), and backends depend on their select-all form.
-- **Click order kept.** Built-in target handling, then custom handlers, then navigation. Check that it also holds for imported copies.
-- **Classic display.** Actions there come from action providers; check those screens too.
-- **Test plan.** Ask for paging, filtering and view switches with items selected.
+-   **Selection** in every mode, and in every view that supports it.
+-   **Bulk payloads** are a contract ([`props-transformers.md`](props-transformers.md)), and backends depend on their select-all form.
+-   **Click order kept.** Built-in target handling, then custom handlers, then navigation. Check that it also holds for imported copies.
+-   **Classic display.** Actions there come from action providers; check those screens too.
+-   **Test plan.** Ask for paging, filtering and view switches with items selected.
